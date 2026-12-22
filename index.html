@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f5f7fa">
+<link rel="icon" href="data:,"><title>動画チェック</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;background:#f5f7fa;color:#1b2a40;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI",sans-serif;padding:env(safe-area-inset-top) max(14px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+header,main,footer{max-width:1190px;margin:auto}
+header,.line,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{padding:20px 0;justify-content:space-between}
+h1,h2,p{margin:0}h1,h2{font-size:18px;letter-spacing:.03em}
+h1{display:flex;gap:10px;align-items:center}
+.logo{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:#145b51;color:white}
+#project{font-weight:650;color:#15584d;background:#e0f0e9;border-radius:40px;padding:4px 12px;font-size:14px;overflow-wrap:anywhere}
+main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(360px,1fr);gap:18px;align-items:start}
+section,aside{min-width:0;background:white;border:1px solid #e3e8ee;border-radius:20px;padding:20px;box-shadow:0 5px 20px #24374d06}
+section{position:sticky;top:16px}
+button,.pick{position:relative;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;min-height:46px;gap:6px;padding:9px 14px;font:inherit;font-weight:600;line-height:1.45;touch-action:manipulation;border:none;border-radius:12px;background:#eaf0f5;color:#24374d}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,.pick:focus-within,textarea:focus{outline:3px solid #81c8b5;outline-offset:2px}
+.pick,#mark{background:#126857;color:white}
+.pick{overflow:hidden}
+#pick{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer;width:100%;height:100%;font-size:16px}
+#intro{border:1px dashed #aaccc3;background:#f2faf7;border-radius:14px;padding:32px 12px;text-align:center}
+#intro p{margin-top:9px}
+#intro.compact{padding:0;border:none;background:white;text-align:right}
+.compact .pick{font-size:14px;color:#126857;background:white;min-height:44px}
+.compact p,.compact h2{display:none}
+p,summary,footer,#state,#save,#feedback{font-size:14px;color:#52657b}
+#choose{margin-top:16px}.compact #choose{margin:0}
+video{display:block;background:#101925;width:100%;max-height:58vh;aspect-ratio:16/9;border-radius:12px}
+.actions{margin-top:12px;gap:8px}
+#mark{flex:1}#clock,.time{font-variant-numeric:tabular-nums;letter-spacing:.02em;font-weight:650}
+#clock{display:block;text-align:center;margin:10px 0 0}
+#state{overflow-wrap:anywhere;margin-top:8px}
+.line{justify-content:space-between}
+#count{color:#116553;margin-left:6px;font-size:15px}
+#save{color:#146653}
+.bad{color:#9b3624!important;font-weight:bold;overflow-wrap:anywhere}
+#empty{margin:16px 0;padding:14px;background:#f5f7fa;border-radius:12px}
+article{margin:12px 0;border-top:1px solid #edf0f4;padding-top:8px;scroll-margin:18px}
+article button{background:none;font-size:15px;min-height:44px;padding:5px 8px}
+article .time{color:#146653;background:#eaf6f0}
+article .remove{font-size:14px;color:#9c4236}
+textarea{width:100%;font:inherit;color:inherit;display:block;resize:vertical;min-height:80px;border:1px solid #c9d4df;border-radius:10px;padding:10px;margin:8px 0;background:white}
+#copy{width:100%;background:#203451;color:white;margin-top:8px}
+#feedback{margin-top:8px}
+#sharetext{height:160px}
+summary{cursor:pointer;padding:14px 0;font-weight:650}
+details p{margin-bottom:10px}
+footer{padding:16px 4px}
+@media(max-width:870px){main{display:block}aside{margin-top:12px}section{position:static}section,aside{padding:14px;border-radius:16px}header{padding:14px 0}#intro{padding:22px 10px}h1{font-size:17px}.actions button{padding:10px;font-size:15px}#project{font-size:13px}video{max-height:46vh}}
+@media(max-width:360px){section,aside{padding:10px}.actions button{font-size:14px;padding:8px}#project{padding:3px 8px}}
+#manual{margin-top:8px;border-top:1px solid #edf0f4}
+#manual summary{font-size:15px;color:#126857}
+#manual form{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#manual input{width:4em;font:inherit;color:inherit;border:1px solid #bccfd7;padding:9px 6px;text-align:center;border-radius:9px;background:white}
+#manualAdd{background:#126857;color:white;flex:1;min-width:106px}
+#manualError{color:#9b3624}
+</style>
+</head>
+<body>
+<header><h1><span class="logo"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="m9 9 6 3-6 3z" fill="currentColor"/></svg></span>動画チェック</h1><span id="project"></span></header>
+<main>
+<section>
+<div id="intro">
+<h2>動画を開く</h2>
+<p>ダウンロードしたZIPをそのまま選べます。<br>展開済みのMP4にも対応しています。</p>
+<label class="pick" id="choose"><span id="label">ZIP・MP4を選ぶ</span><input id="pick" type="file"></label>
+</div>
+<div id="state" role="status"></div>
+<div id="player" hidden>
+<video id="v" playsinline controls preload="metadata"></video>
+<output id="clock">00:00</output>
+<div class="actions"><button id="back">↶ 3秒戻る</button><button id="mark">＋ 今の時刻にメモ</button></div>
+</div>
+<details id="manual" hidden>
+<summary>時刻を手入力してメモ</summary>
+<p>動画を「ファイル」アプリで再生する場合は、ZIPを展開して中のMP4を開きます。気になった場面で止めて、この画面に戻り、動画の経過時間を入れてください。</p>
+<form id="manualForm" novalidate>
+<label><input id="minutes" inputmode="numeric" maxlength="4" placeholder="00" autocomplete="off"> 分</label>
+<label><input id="seconds" inputmode="numeric" maxlength="2" placeholder="00" autocomplete="off"> 秒</label>
+<button type="submit" id="manualAdd">メモを追加</button>
+</form>
+<p id="manualError" role="alert"></p>
+</details>
+<details><summary>使い方と再開方法</summary>
+<p>「ファイル」から保存したZIPを選び、再生を押します。開けない場合はZIPを展開し、中のMP4を選んでください。</p>
+<p>気になる場面で「今の時刻にメモ」を押すと一時停止します。メモの時刻を押すとその場面に戻れます。入力後は「再開」で続きを再生できます。</p>
+<p>同じ端末の同じブラウザで、受け取ったリンクを開き直し、動画をもう一度選択します。プライベート閲覧や閲覧データの削除で記録が消えることがあります。大切なメモは途中でもコピーしてください。</p></details>
+</section>
+<aside>
+<div class="line"><h2>チェックメモ<span id="count">0件</span></h2><span id="save" role="status"></span></div>
+<p id="empty">再生中にメモを追加すると、ここに時刻とコメントが並びます。</p>
+<button id="copy">チェック結果をコピーする</button>
+<div id="feedback" role="status">途中でも全件を時刻順にコピーできます。</div>
+<textarea id="sharetext" readonly hidden aria-label="チェック結果の本文"></textarea>
+<div id="list"></div>
+</aside>
+</main>
+<footer>動画は端末内で再生します。メモはこのブラウザに保存され、自動送信されません。</footer>
+<script src="./video.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), v=$('v'), q=new URLSearchParams(location.hash.slice(1));
+const clean=s=>/^[a-zA-Z0-9_-]{1,40}$/.test(s||'')?s:'';
+const id=clean(q.get('id')),rev=clean(q.get('v')),bytes=Number(q.get('bytes'))||0;
+const title=id?'No.'+id+(rev?' '+rev:''):'動画チェック';
+$('project').textContent=id?title:'試写用';
+const fmt=t=>{const n=Math.floor(t*1000+.5);return String(Math.floor(n/60000)).padStart(2,'0')+':'+String(Math.floor(n/1000)%60).padStart(2,'0')+'.'+String(n%1000).padStart(3,'0')};
+let notes=[],pos=0,last=-1,key='',raw=null,blocked=false,ready=false,restoring=false,url='',seq=0;
+const inform=(el,text,bad=false)=>{$(el).textContent=text;$(el).classList.toggle('bad',bad)};
+function fail(conflict=false){blocked=true;inform('save',(conflict?'他のタブで更新されたため保存を停止しました。':'自動保存できません。')+' 閉じる前に結果をコピーしてください。',true)}
+function load(k){
+ key='clip-review-v1:'+location.pathname+':'+k;notes=[];pos=0;last=-1;blocked=false;raw=null;
+ try{
+  raw=localStorage.getItem(key);
+  if(raw!==null){
+   const d=JSON.parse(raw);
+   if(!Number.isFinite(d.pos)||d.pos<0||!Array.isArray(d.notes)||!d.notes.every(n=>n&&Number.isFinite(n.t)&&n.t>=0&&typeof n.msg==='string'))throw Error();
+   notes=d.notes;pos=d.pos;last=pos;
+   inform('save','復元済み');
+   inform('state','前回の位置 '+fmt(pos)+'　同じ動画を選ぶと続きから再開できます。');
+  }else{localStorage.setItem(key+':test','1');localStorage.removeItem(key+':test');inform('save','入力ごとに自動保存')}
+ }catch(e){fail()}
+ render()
+}
+function save(edit=false){
+ if(edit){$('sharetext').hidden=true;inform('feedback','途中でも全件を時刻順にコピーできます。')}
+ if(ready&&!restoring&&!v.seeking&&Number.isFinite(v.currentTime))pos=v.currentTime;
+ if(!key||blocked)return;
+ try{
+  if(localStorage.getItem(key)!==raw){fail(true);return}
+  const data=JSON.stringify({notes,pos});
+  if(data!==raw)localStorage.setItem(key,data);
+  raw=data;last=pos;inform('save','自動保存済み')
+ }catch(e){fail()}
+}
+window.addEventListener('storage',e=>{if(key&&(e.key===key||e.key===null))fail(true)});
+const suspend=()=>{if(ready){v.pause();save()}};
+window.addEventListener('pagehide',suspend);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend()});
+window.addEventListener('hashchange',()=>{suspend();location.reload()});
+function jump(t){v.currentTime=Math.min(Math.max(0,t),v.duration)}
+function play(){if(!ready)return;document.activeElement.blur();v.scrollIntoView({block:'nearest'});v.play().catch(()=>inform('state','動画の再生ボタンを押してください。'))}
+function render(active){
+ $('list').replaceChildren();$('count').textContent=notes.length+'件';$('empty').hidden=notes.length>0;
+ for(const note of notes){
+  const card=document.createElement('article');
+  card.innerHTML='<div class="line"><button class="time"></button><button>▶ 再開</button><button class="remove">削除</button></div><textarea rows="2" placeholder="気になったことをひと言"></textarea>';
+  const [time,resume,del]=card.querySelectorAll('button'),box=card.querySelector('textarea');
+  time.textContent=fmt(note.t);time.disabled=resume.disabled=!ready;
+  time.onclick=()=>{v.pause();jump(note.t);v.scrollIntoView({block:'nearest'})};
+  resume.onclick=play;
+  del.onclick=()=>{if(confirm('このメモを削除しますか？')){notes=notes.filter(n=>note!==n);save(true);render()}};
+  box.value=note.msg;box.setAttribute('aria-label',fmt(note.t)+' のメモ');
+  box.oninput=()=>{note.msg=box.value;save(true)};
+  box.onfocus=()=>v.pause();
+  box.onkeydown=e=>{if(e.ctrlKey&&e.key==='Enter'&&!e.isComposing){e.preventDefault();play()}};
+  $('list').append(card);
+  if(note===active){box.focus();card.scrollIntoView({block:'nearest'})}
+ }
+}
+$('pick').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ e.target.value='';const n=++seq;suspend();inform('state','動画を確認しています…');
+ try{
+  const blob=await readVideo(f);
+  if(n!==seq)return;
+  if(bytes&&blob.size!==bytes)throw Error('違う版のようです。依頼されたZIPまたはMP4を選び直してください。');
+  if(ready)save();
+  ready=false;restoring=false;
+  if(!id)load('file:'+blob.size);
+  if(url)URL.revokeObjectURL(url);
+  url=URL.createObjectURL(blob);v.src=url;v.load();
+  $('player').hidden=false;$('intro').classList.add('compact');$('label').textContent='ファイルを選び直す';
+  $('mark').disabled=$('back').disabled=true;
+  render()
+ }catch(err){if(n===seq){if(id)$('manual').open=true;inform('state',err.message||'動画を確認できません。MP4を選び直してください。',true)}}
+};
+v.onerror=()=>{if(id)$('manual').open=true;ready=false;$('player').hidden=true;$('intro').classList.remove('compact');render();inform('state','再生できませんでした。ZIPを展開し、中のMP4を選んでください。',true)};
+v.onloadedmetadata=()=>{
+ ready=true;$('mark').disabled=$('back').disabled=false;
+ if(pos>0&&v.duration>0){restoring=true;jump(pos)}
+ $('clock').textContent=fmt(pos);render();
+ inform('state',pos>0?'前回の位置から再生できます。':'再生ボタンを押してください。')
+};
+v.ontimeupdate=()=>{if(!ready||restoring)return;$('clock').textContent=fmt(v.currentTime);if(Math.abs(v.currentTime-last)>=1)save()};
+v.onseeked=()=>{if(ready){restoring=false;$('clock').textContent=fmt(v.currentTime);save()}};
+v.onpause=()=>{if(ready)save()};
+$('back').onclick=()=>{if(ready)jump(v.currentTime-3)};
+$('mark').onclick=()=>{if(!ready)return;v.pause();const item={t:Number(v.currentTime.toFixed(3)),msg:''};notes.push(item);save(true);render(item)};
+document.addEventListener('keydown',e=>{if(ready&&!e.isComposing&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.target.tagName!=='TEXTAREA'&&e.key.toLowerCase()==='m')$('mark').click()});
+$('copy').onclick=async()=>{
+ if(!ready&&!notes.length)return inform('feedback','動画を選んでからお試しください。');
+ if(!notes.length&&!confirm('指摘なしでコピーしますか？'))return;
+ if(notes.some(x=>!x.msg.trim())&&!confirm('未記入のメモは「この場面を確認」としてコピーしますか？'))return;
+ const lines=notes.slice().sort((a,b)=>a.t-b.t).map(n=>fmt(n.t)+'　'+(n.msg.trim()||'この場面を確認'));
+ const result='【'+title+'】\n'+(lines.join('\n')||'指摘なし'),box=$('sharetext');
+ box.value=result;box.hidden=true;
+ try{await navigator.clipboard.writeText(result);inform('feedback','コピーしました。依頼のあったチャットに貼り付けてください。')}
+ catch(e){box.hidden=false;box.focus();box.select();box.setSelectionRange(0,result.length);inform('feedback','下の本文を長押しして、すべて選択しコピーしてください。')}
+};
+$('manual').hidden=!id;
+$('manualForm').onsubmit=e=>{
+ e.preventDefault();
+ if(!id)return;
+ const min=$('minutes').value.trim().normalize('NFKC'),sec=$('seconds').value.trim().normalize('NFKC');
+ const t=Number(min)*60+Number(sec);
+ if(!(min||sec)||!/^[0-9]{0,4}$/.test(min)||!/^[0-9]{0,2}$/.test(sec)||Number(sec)>59){
+  inform('manualError','経過時間を数字で入力してください。秒は0〜59です。');return
+ }
+ if(ready&&t>v.duration){inform('manualError','動画の長さを超えています。');return}
+ inform('manualError','');
+ if(ready)v.pause();
+ const item={t,msg:''};notes.push(item);save(true);
+ $('minutes').value='';$('seconds').value='';render(item)
+};
+if(id)load([id,rev,bytes].join(':'));else render();
+</script>
+</body>
+</html>
